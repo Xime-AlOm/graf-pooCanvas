@@ -46,7 +46,7 @@ class Paddle {
     this.width = width;
     this.height = height;
     this.color = color;
-    this.speed = 4;
+    this.speed = 6; // velocidad de la paleta controlada
   }
 
   draw() {
@@ -60,6 +60,16 @@ class Paddle {
     } else if (ball.y > this.y + this.height / 2) {
       this.y += this.speed;
     }
+  }
+
+  moveUp() {
+    this.y -= this.speed;
+    if (this.y < 0) this.y = 0;
+  }
+
+  moveDown() {
+    this.y += this.speed;
+    if (this.y + this.height > canvas.height) this.y = canvas.height - this.height;
   }
 }
 
@@ -75,9 +85,14 @@ class Game {
       new Ball(canvas.width / 2, canvas.height / 2, 16, 2, -4, "pink")
     ];
 
-    // Paletas automáticas
-    this.paddle1 = new Paddle(0, canvas.height / 2 - 75, 10, 150, "green"); // Más larga
-    this.paddle2 = new Paddle(canvas.width - 10, canvas.height / 2 - 50, 10, 100, "red");
+    // Paletas
+    this.paddle1 = new Paddle(0, canvas.height / 2 - 75, 10, 150, "green"); // controlada
+    this.paddle2 = new Paddle(canvas.width - 10, canvas.height / 2 - 50, 10, 100, "red"); // automática
+
+    // Teclas
+    this.keys = {};
+    window.addEventListener('keydown', e => this.keys[e.key] = true);
+    window.addEventListener('keyup', e => this.keys[e.key] = false);
   }
 
   draw() {
@@ -112,9 +127,12 @@ class Game {
       }
     });
 
-    // Ambas paletas automáticas
-    this.paddle1.autoMove(this.balls[0]); // verde sigue a la primera pelota
-    this.paddle2.autoMove(this.balls[0]); // roja también sigue a la primera pelota
+    // Control de paleta verde con teclas
+    if (this.keys["ArrowUp"]) this.paddle1.moveUp();
+    if (this.keys["ArrowDown"]) this.paddle1.moveDown();
+
+    // Paleta roja sigue a la primera pelota
+    this.paddle2.autoMove(this.balls[0]);
   }
 
   run() {
@@ -130,3 +148,4 @@ class Game {
 // Iniciar juego
 const game = new Game();
 game.run();
+
